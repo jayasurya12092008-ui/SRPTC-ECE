@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRPTC ECE - Department Academic Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginContainer" class="container">
+        <div class="login-box">
+            <h1>SRPTC ECE</h1>
+            <p class="subtitle">Department Academic Portal</p>
+            <p class="description">Electronics and Communication Engineering Department</p>
+            
+            <div class="login-type-selector">
+                <button class="type-btn active" id="studentTypeBtn" onclick="switchLoginType('student')">
+                    👨‍🎓 Student Login
+                </button>
+                <button class="type-btn" id="adminTypeBtn" onclick="switchLoginType('admin')">
+                    👨‍💼 Admin Login
+                </button>
+            </div>
+
+            <!-- Student Login Form -->
+            <form id="studentLoginForm" class="login-form active" onsubmit="studentLogin(event)">
+                <div class="form-group">
+                    <label for="studentName">Name:</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerNumber">Register Number:</label>
+                    <input type="text" id="registerNumber" placeholder="Enter your register number" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+
+            <!-- Admin Login Form -->
+            <form id="adminLoginForm" class="login-form" onsubmit="adminLogin(event)">
+                <div class="form-group">
+                    <label for="adminUsername">Username:</label>
+                    <input type="text" id="adminUsername" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password:</label>
+                    <input type="password" id="adminPassword" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+            <p class="credentials-hint">Admin - Username: SRPTC | Password: 1209</p>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="container hidden">
+        <div class="dashboard-header">
+            <div class="header-content">
+                <h1>📚 Student Portal</h1>
+                <p id="studentGreeting" class="greeting"></p>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="year-selector">
+                <h3>Select Your Year:</h3>
+                <div class="year-buttons">
+                    <button class="year-btn active" onclick="loadYear('year1')">Year 1</button>
+                    <button class="year-btn" onclick="loadYear('year2')">Year 2</button>
+                    <button class="year-btn" onclick="loadYear('year3')">Year 3</button>
+                    <button class="year-btn" onclick="loadYear('year4')">Year 4</button>
+                </div>
+            </div>
+
+            <div class="materials-section">
+                <h3>Available Materials</h3>
+                <div id="materialsList" class="materials-grid">
+                    <!-- Materials will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="container hidden">
+        <div class="dashboard-header">
+            <h1>⚙️ Admin Dashboard</h1>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="admin-content">
+            <div class="admin-section">
+                <h2>Upload Academic Materials</h2>
+                <form id="uploadForm" onsubmit="uploadMaterial(event)" class="upload-form">
+                    <div class="form-group">
+                        <label for="uploadYear">Select Year:</label>
+                        <select id="uploadYear" required>
+                            <option value="">-- Choose Year --</option>
+                            <option value="year1">Year 1</option>
+                            <option value="year2">Year 2</option>
+                            <option value="year3">Year 3</option>
+                            <option value="year4">Year 4</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialTitle">Material Title:</label>
+                        <input type="text" id="materialTitle" placeholder="e.g., Circuit Theory Notes" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialType">Material Type:</label>
+                        <select id="materialType" required>
+                            <option value="">-- Choose Type --</option>
+                            <option value="pdf">📄 PDF Notes</option>
+                            <option value="image">🖼️ Images</option>
+                            <option value="document">📋 Documents</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialFile">Select File:</label>
+                        <input type="file" id="materialFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="materialDescription">Description (Optional):</label>
+                        <textarea id="materialDescription" placeholder="Add a brief description"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-upload">Upload Material</button>
+                </form>
+            </div>
+
+            <div class="admin-section">
+                <h2>Uploaded Materials Management</h2>
+                <div class="materials-filter">
+                    <label for="filterYear">Filter by Year:</label>
+                    <select id="filterYear" onchange="filterUploadedMaterials()">
+                        <option value="">All Years</option>
+                        <option value="year1">Year 1</option>
+                        <option value="year2">Year 2</option>
+                        <option value="year3">Year 3</option>
+                        <option value="year4">Year 4</option>
+                    </select>
+                </div>
+                <div id="uploadedMaterialsList" class="materials-grid">
+                    <!-- Uploaded materials will be listed here -->
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h2>📊 Student Login Analytics</h2>
+                <div class="analytics-container">
+                    <div class="chart-box">
+                        <h3>Login Statistics</h3>
+                        <canvas id="loginChart"></canvas>
+                    </div>
+                    <div class="stats-box">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Logins:</span>
+                            <span class="stat-value" id="totalLogins">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Unique Students:</span>
+                            <span class="stat-value" id="uniqueStudents">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="login-records">
+                    <h3>Student Login Records</h3>
+                    <div class="search-box">
+                        <input type="text" id="searchStudent" placeholder="Search by name or register number..." onkeyup="filterLoginRecords()">
+                    </div>
+                    <div class="table-container">
+                        <table id="loginTable" class="login-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Student Name</th>
+                                    <th>Register Number</th>
+                                    <th>Login Date & Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loginRecords">
+                                <!-- Login records will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
